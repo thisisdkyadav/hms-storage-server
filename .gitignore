@@ -1,0 +1,6 @@
+.env
+target/
+data/
+.cache/
+.DS_Store
+
