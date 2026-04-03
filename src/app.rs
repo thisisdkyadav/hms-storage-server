@@ -1,4 +1,5 @@
 use axum::{
+    extract::DefaultBodyLimit,
     extract::{Multipart, Path, Query, State},
     http::{header, HeaderMap, StatusCode},
     response::IntoResponse,
@@ -29,6 +30,7 @@ pub fn build_router(state: StorageState) -> Router {
         .route("/internal/v1/files/:file_id/content", get(fetch_internal_file))
         .route("/internal/v1/files/:file_id", delete(delete_file))
         .route("/v1/files/:file_id", get(download_file))
+        .layer(DefaultBodyLimit::max(20 * 1024 * 1024))
         .with_state(state)
 }
 
