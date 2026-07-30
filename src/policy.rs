@@ -17,6 +17,8 @@ pub enum FilePolicy {
     Certificate,
     ElectionNominationDocument,
     OverallBestPerformerProofPdf,
+    PorDocumentPdf,
+    SignatureImage,
 }
 
 #[derive(Clone, Debug)]
@@ -43,6 +45,8 @@ impl FilePolicy {
             "certificate" => Ok(Self::Certificate),
             "election-nomination-document" => Ok(Self::ElectionNominationDocument),
             "overall-best-performer-proof-pdf" => Ok(Self::OverallBestPerformerProofPdf),
+            "por-document-pdf" => Ok(Self::PorDocumentPdf),
+            "signature-image" => Ok(Self::SignatureImage),
             _ => Err(AppError::bad_request("Unknown upload policy")),
         }
     }
@@ -62,6 +66,8 @@ impl FilePolicy {
             Self::Certificate => PolicySpec { key: "certificates", max_size_bytes: 10 * 1024 * 1024, allow_images: true, allow_pdf: true },
             Self::ElectionNominationDocument => PolicySpec { key: "election-nomination-docs", max_size_bytes: 10 * 1024 * 1024, allow_images: false, allow_pdf: true },
             Self::OverallBestPerformerProofPdf => PolicySpec { key: "overall-best-performer-proofs", max_size_bytes: 10 * 1024 * 1024, allow_images: false, allow_pdf: true },
+            Self::PorDocumentPdf => PolicySpec { key: "por-documents", max_size_bytes: 10 * 1024 * 1024, allow_images: false, allow_pdf: true },
+            Self::SignatureImage => PolicySpec { key: "signature-images", max_size_bytes: 256 * 1024, allow_images: true, allow_pdf: false },
         }
     }
 }
