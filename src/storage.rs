@@ -185,6 +185,12 @@ impl StorageState {
                 signature
             ),
             expires_at: expires_at.to_rfc3339(),
+            file_id: record.get_str("file_id").ok().map(str::to_string),
+            file_ref: record.get_str("file_ref").ok().map(str::to_string),
+            policy: record.get_str("policy").ok().map(str::to_string),
+            actor_id: record.get_str("actor_id").ok().map(str::to_string),
+            actor_role: record.get_str("actor_role").ok().map(str::to_string),
+            entity_hint: record.get_str("entity_hint").ok().map(str::to_string),
         })
     }
 
