@@ -27,6 +27,7 @@ pub fn build_router(state: StorageState) -> Router {
         .route("/health", get(health))
         .route("/internal/v1/files", post(upload_file))
         .route("/internal/v1/files/sign", post(sign_file))
+        .route("/internal/v1/files/:file_id/meta", get(file_metadata))
         .route("/internal/v1/files/:file_id/content", get(fetch_internal_file))
         .route("/internal/v1/files/:file_id", delete(delete_file))
         .route("/v1/files/:file_id", get(download_file))
@@ -68,6 +69,25 @@ async fn sign_file(
 ) -> Result<Json<crate::models::SignResponse>, AppError> {
     require_internal_key(&headers, &state)?;
     Ok(Json(state.sign_file(request).await?))
+}
+
+async fn file_metadata(
+    State(state): State<StorageState>,
+    headers: HeaderMap,
+    Path(file_id): Path<String>,
+) -> Result<Json<serde_json::Value>, AppError> {
+    require_internal_key(&headers, &state)?;
+    let document = state.find_file(&file_id).await?;
+
+    Ok(Json(serde_json::json!({
+        "file_id": document.get_str("file_id").unwrap_or(&file_id),
+        "file_ref": document.get_str("file_ref").unwrap_or(""),
+        "policy": document.get_str("policy").unwrap_or(""),
+        "actor_id": document.get_str("actor_id").unwrap_or(""),
+        "actor_role": document.get_str("actor_role").unwrap_or(""),
+        "entity_hint": document.get_str("entity_hint").ok(),
+        "content_type": document.get_str("content_type").unwrap_or(""),
+    })))
 }
 
 async fn fetch_internal_file(

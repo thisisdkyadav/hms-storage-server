@@ -163,7 +163,10 @@ impl StorageState {
     pub async fn sign_file(&self, request: SignRequest) -> Result<SignResponse, AppError> {
         let file_id = parse_file_ref(&request.file_ref)?;
         let record = self.find_file(&file_id).await?;
-        let ttl = request.expires_in_seconds.unwrap_or(self.config.signed_url_ttl_seconds);
+        let ttl = request
+            .expires_in_seconds
+            .unwrap_or(self.config.signed_url_ttl_seconds)
+            .clamp(1, 3600);
         let disposition = request.disposition.unwrap_or_else(|| "inline".to_string());
         let expires_at = signing::compute_expiry(ttl);
         let signature = signing::build_signature(
