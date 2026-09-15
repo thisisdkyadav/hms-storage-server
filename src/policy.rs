@@ -19,6 +19,7 @@ pub enum FilePolicy {
     OverallBestPerformerProofPdf,
     PorDocumentPdf,
     SignatureImage,
+    InsurancePdf,
 }
 
 #[derive(Clone, Debug)]
@@ -47,6 +48,7 @@ impl FilePolicy {
             "overall-best-performer-proof-pdf" => Ok(Self::OverallBestPerformerProofPdf),
             "por-document-pdf" => Ok(Self::PorDocumentPdf),
             "signature-image" => Ok(Self::SignatureImage),
+            "insurance-pdf" => Ok(Self::InsurancePdf),
             _ => Err(AppError::bad_request("Unknown upload policy")),
         }
     }
@@ -68,6 +70,7 @@ impl FilePolicy {
             Self::OverallBestPerformerProofPdf => PolicySpec { key: "overall-best-performer-proofs", max_size_bytes: 10 * 1024 * 1024, allow_images: false, allow_pdf: true },
             Self::PorDocumentPdf => PolicySpec { key: "por-documents", max_size_bytes: 10 * 1024 * 1024, allow_images: false, allow_pdf: true },
             Self::SignatureImage => PolicySpec { key: "signature-images", max_size_bytes: 256 * 1024, allow_images: true, allow_pdf: false },
+            Self::InsurancePdf => PolicySpec { key: "insurance-docs", max_size_bytes: 10 * 1024 * 1024, allow_images: false, allow_pdf: true },
         }
     }
 }
