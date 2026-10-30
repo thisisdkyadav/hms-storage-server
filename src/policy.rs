@@ -20,6 +20,8 @@ pub enum FilePolicy {
     PorDocumentPdf,
     SignatureImage,
     InsurancePdf,
+    DiningRebateFormTemplate,
+    DiningRebateForm,
 }
 
 #[derive(Clone, Debug)]
@@ -49,6 +51,8 @@ impl FilePolicy {
             "por-document-pdf" => Ok(Self::PorDocumentPdf),
             "signature-image" => Ok(Self::SignatureImage),
             "insurance-pdf" => Ok(Self::InsurancePdf),
+            "dining-rebate-form-template" => Ok(Self::DiningRebateFormTemplate),
+            "dining-rebate-form" => Ok(Self::DiningRebateForm),
             _ => Err(AppError::bad_request("Unknown upload policy")),
         }
     }
@@ -71,6 +75,8 @@ impl FilePolicy {
             Self::PorDocumentPdf => PolicySpec { key: "por-documents", max_size_bytes: 10 * 1024 * 1024, allow_images: false, allow_pdf: true },
             Self::SignatureImage => PolicySpec { key: "signature-images", max_size_bytes: 256 * 1024, allow_images: true, allow_pdf: false },
             Self::InsurancePdf => PolicySpec { key: "insurance-docs", max_size_bytes: 10 * 1024 * 1024, allow_images: false, allow_pdf: true },
+            Self::DiningRebateFormTemplate => PolicySpec { key: "dining-rebate-form-templates", max_size_bytes: 10 * 1024 * 1024, allow_images: false, allow_pdf: true },
+            Self::DiningRebateForm => PolicySpec { key: "dining-rebate-forms", max_size_bytes: 10 * 1024 * 1024, allow_images: true, allow_pdf: true },
         }
     }
 }
