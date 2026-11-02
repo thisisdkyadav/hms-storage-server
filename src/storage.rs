@@ -241,6 +241,12 @@ pub fn validate_content_type(policy: FilePolicy, content_type: &str) -> Result<(
         "image/png" | "image/jpeg" | "image/webp" | "image/gif"
     );
 
+    // The face scanner software only takes JPEG or PNG.
+    let is_image = if matches!(policy, FilePolicy::DiningBioPhoto) {
+        matches!(content_type, "image/png" | "image/jpeg")
+    } else {
+        is_image
+    };
     let allowed = (spec.allow_pdf && is_pdf) || (spec.allow_images && is_image);
     if !allowed {
         return Err(AppError::bad_request("Uploaded file type is not allowed for this policy"));
