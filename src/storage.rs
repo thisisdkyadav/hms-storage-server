@@ -233,6 +233,19 @@ pub async fn detect_content_type(path: &Path, declared_content_type: &str) -> Re
     Ok(declared_content_type.to_string())
 }
 
+/// Word, Excel and PowerPoint files, old (OLE) and new (OOXML) formats.
+pub fn is_office_document(content_type: &str) -> bool {
+    matches!(
+        content_type,
+        "application/msword"
+            | "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+            | "application/vnd.ms-excel"
+            | "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+            | "application/vnd.ms-powerpoint"
+            | "application/vnd.openxmlformats-officedocument.presentationml.presentation"
+    )
+}
+
 pub fn validate_content_type(policy: FilePolicy, content_type: &str) -> Result<(), AppError> {
     let spec = policy.spec();
     let is_pdf = content_type == "application/pdf";
@@ -247,7 +260,8 @@ pub fn validate_content_type(policy: FilePolicy, content_type: &str) -> Result<(
     } else {
         is_image
     };
-    let allowed = (spec.allow_pdf && is_pdf) || (spec.allow_images && is_image);
+    let is_document = is_office_document(content_type);
+    let allowed = (spec.allow_pdf && is_pdf) || (spec.allow_images && is_image) || (spec.allow_documents && is_document);
     if !allowed {
         return Err(AppError::bad_request("Uploaded file type is not allowed for this policy"));
     }
