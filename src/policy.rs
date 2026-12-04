@@ -24,6 +24,7 @@ pub enum FilePolicy {
     DiningRebateForm,
     DiningBioPhoto,
     FormUpload,
+    DiningPaymentProof,
 }
 
 #[derive(Clone, Debug)]
@@ -59,6 +60,7 @@ impl FilePolicy {
             "dining-rebate-form" => Ok(Self::DiningRebateForm),
             "dining-bio-photo" => Ok(Self::DiningBioPhoto),
             "form-upload" => Ok(Self::FormUpload),
+            "dining-payment-proof" => Ok(Self::DiningPaymentProof),
             _ => Err(AppError::bad_request("Unknown upload policy")),
         }
     }
@@ -87,6 +89,8 @@ impl FilePolicy {
             Self::DiningBioPhoto => PolicySpec { key: "dining-bio-photos", max_size_bytes: 5 * 1024 * 1024, allow_images: true, allow_pdf: false, allow_documents: false },
             // Student Affairs forms: each question picks which of these it accepts.
             Self::FormUpload => PolicySpec { key: "form-uploads", max_size_bytes: 10 * 1024 * 1024, allow_images: true, allow_pdf: true, allow_documents: true },
+            // Dining "Pay and Eat": the student's payment screenshot or PDF receipt.
+            Self::DiningPaymentProof => PolicySpec { key: "dining-payment-proofs", max_size_bytes: 10 * 1024 * 1024, allow_images: true, allow_pdf: true, allow_documents: false },
         }
     }
 }
